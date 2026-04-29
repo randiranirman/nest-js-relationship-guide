@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id Int  @id @default(autoincrement())
+  username String @unique
+  email String @unique
+  displayName String? 
+
+  userSetting Usersetting? 
+
+  groupPosts UserOnGroupPosts[]
+
+  posts Post[]
+
+
+
+}
+
+
+model Usersetting{
+
+ 
+  
+  id Int  @id @default(autoincrement())
+   
+  notificationsOn Boolean
+
+
+  user User @relation(fields: [userId], references: [id])
+
+  userId Int @unique
+
+
+smsEnabled Boolean 
+
+
+
+}
+
+model GroupPost {
+
+  id Int @default( autoincrement()) @id
+
+  title String 
+
+  description String 
+
+
+ users UserOnGroupPosts[]
+}
+
+model UserOnGroupPosts {
+   user User @relation( fields: [userId] , references: [id])
+   userId Int 
+
+   groupPost GroupPost @relation( fields: [ groupPostId] , references: [id])
+   groupPostId Int
+
+
+@@id([userId,groupPostId])
+
+}
+
+model Post {
+  id Int  @id @default(autoincrement())
+  
+  title String 
+  description String 
+
+   user User @relation( fields: [userId] , references: [id])
+   userId Int
+
+
+}
